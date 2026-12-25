@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Maintenance Request</title>
+  <style>
+    /* ---------- Colors: the same as my Maintenance Checker ---------- */
+    :root {
+      --green: #4f7d1f;
+      --green-dark: #3c6116;
+      --band: #18280e;
+      --band-text: #f4eee0;
+      --paper: #faf6ec;
+      --card: #ffffff;
+      --ink: #241b12;
+      --muted: #6d6252;
+      --error: #9b2c1f;
+    }
+
+    /* ---------- Page ---------- */
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.5;
+    }
+
+    header,
+    footer {
+      padding: 2rem 1.25rem;
+      background: var(--band);
+      color: var(--band-text);
+      text-align: center;
+    }
+
+    h1,
+    h2,
+    h3,
+    header p,
+    footer p {
+      margin: 0;
+    }
+
+    main {
+      max-width: 34rem;
+      margin: 0 auto;
+      padding: 2rem 1.25rem;
+    }
+
+    /* ---------- Form ---------- */
+    form {
+      padding: 1.5rem;
+      border-radius: 0.75rem;
+      background: var(--card);
+      box-shadow: 0 0.25rem 1.5rem rgb(36 27 18 / 0.12);
+    }
+
+    .field {
+      margin-bottom: 1.25rem;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 0.375rem;
+      font-weight: 600;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      min-height: 3rem;
+      padding: 0.5rem 0.875rem;
+      border: 1px solid var(--ink);
+      border-radius: 0.5rem;
+      background: var(--paper);
+      color: var(--ink);
+      font: inherit;
+    }
+
+    textarea {
+      display: block;
+      resize: vertical;
+    }
+
+    select {
+      appearance: none;
+      padding-right: 2.5rem;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 7'%3E%3Cpath fill='%234f7d1f' d='M0 0h12L6 7z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 1rem center;
+      background-size: 0.75rem;
+    }
+
+    ::placeholder {
+      color: var(--muted);
+      opacity: 1;
+    }
+
+    button {
+      min-height: 3rem;
+      padding: 0.5rem 1.25rem;
+      border: 0;
+      border-radius: 0.5rem;
+      background: var(--green);
+      color: #ffffff;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: var(--green-dark);
+    }
+
+    form button {
+      width: 100%;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus,
+    button:focus-visible {
+      outline: 3px solid var(--green);
+      outline-offset: 2px;
+    }
+
+    /* ---------- Good and bad answers ---------- */
+    .field.good :is(input, select, textarea) {
+      border: 2px solid var(--green);
+    }
+
+    .field.bad :is(input, select, textarea) {
+      border: 2px solid var(--error);
+    }
+
+    .error {
+      margin: 0.375rem 0 0;
+      color: var(--error);
+      font-weight: 600;
+    }
+
+    .error:empty {
+      margin: 0;
+    }
+
+    .note {
+      margin: 0.75rem 0 0;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    /* ---------- Confirmation card ---------- */
+    #confirmation:not(:empty) {
+      margin-top: 1.5rem;
+      padding: 1.25rem 1.5rem;
+      border-left: 0.5rem solid var(--green);
+      border-radius: 0.5rem;
+      background: var(--card);
+      overflow-wrap: anywhere;
+    }
+
+    #confirmation h2 {
+      color: var(--green-dark);
+    }
+
+    #confirmation p {
+      margin: 0.25rem 0 0;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Maintenance Request</h1>
+    <p>Report something that needs to be fixed.</p>
+  </header>
+
+  <main>
+    <form id="request-form" novalidate>
+      <div class="field">
+        <label for="name">Your name</label>
+        <input type="text" id="name" autocomplete="name" maxlength="80" aria-describedby="name-error">
+        <p class="error" id="name-error"></p>
+      </div>
+      <div class="field">
+        <label for="email">Email</label>
+        <input type="email" id="email" autocomplete="email" maxlength="120" aria-describedby="email-error">
+        <p class="error" id="email-error"></p>
+      </div>
+      <div class="field">
+        <label for="equipment">Equipment or area</label>
+        <input type="text" id="equipment" maxlength="80" placeholder="Rooftop HVAC unit" aria-describedby="equipment-error">
+        <p class="error" id="equipment-error"></p>
+      </div>
+      <div class="field">
+        <label for="problem">What's wrong?</label>
+        <textarea id="problem" rows="3" maxlength="500" aria-describedby="problem-error"></textarea>
+        <p class="error" id="problem-error"></p>
+      </div>
+      <div class="field">
+        <label for="urgency">How urgent is it?</label>
+        <select id="urgency" aria-describedby="urgency-error">
+          <option value="">Choose one</option>
+          <option>Urgent</option>
+          <option>Normal</option>
+          <option>Low</option>
+        </select>
+        <p class="error" id="urgency-error"></p>
+      </div>
+      <div class="field">
+        <label for="needBy">Needed by</label>
+        <input type="date" id="needBy" aria-describedby="needBy-error">
+        <p class="error" id="needBy-error"></p>
+      </div>
+      <button type="submit">Submit request</button>
+      <p class="note">This is a class project. Requests aren't sent to anyone.</p>
+    </form>
+
+    <section id="confirmation" role="status"></section>
+  </main>
+
+  <footer>
+    <p>&copy; 2026 Joe Volz</p>
+  </footer>
+
+  <script>
+    // ---------- Find the pieces of the page ----------
+    const form = document.querySelector('#request-form');
+    const confirmation = document.querySelector('#confirmation');
+    const fieldNames = ['name', 'email', 'equipment', 'problem', 'urgency', 'needBy'];
+
+    // ---------- Dates ----------
+    // Today as text, like "2026-12-25". Date boxes use the same format.
+    function getToday() {
+      const now = new Date();
+      const month = String(now.getMonth() + 1).padStart(2, '0');
+      const day = String(now.getDate()).padStart(2, '0');
+      return `${now.getFullYear()}-${month}-${day}`;
+    }
+
+    // Turns "2027-01-08" into "Friday, January 8, 2027".
+    function formatDate(text) {
+      const [year, month, day] = text.split('-').map(Number);
+      return new Date(year, month - 1, day).toLocaleDateString('en-US', { dateStyle: 'full' });
+    }
+
+    // ---------- Read and check the form ----------
+    // Collects what was typed, with extra spaces trimmed off.
+    function readForm() {
+      const request = {};
+      fieldNames.forEach((name) => {
+        request[name] = document.getElementById(name).value.trim();
+      });
+      return request;
+    }
+
+    // Gives back a message for each field that has a problem.
+    function findErrors(request) {
+      const errors = {};
+      if (request.name.length < 2) errors.name = 'Type your name.';
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(request.email)) errors.email = 'Type an email like name@example.com.';
+      if (!request.equipment) errors.equipment = 'Type what needs work.';
+      if (!request.problem) errors.problem = 'Say what is wrong.';
+      if (!request.urgency) errors.urgency = 'Choose how urgent it is.';
+      if (!request.needBy) errors.needBy = 'Pick a date.';
+      else if (request.needBy < getToday()) errors.needBy = 'Pick today or a later date.';
+      return errors;
+    }
+
+    // Marks each field green or red and puts its message under it.
+    function showErrors(errors) {
+      fieldNames.forEach((name) => {
+        const box = document.getElementById(name);
+        box.setAttribute('aria-invalid', name in errors);
+        box.parentElement.classList.toggle('bad', name in errors);
+        box.parentElement.classList.toggle('good', !(name in errors));
+        document.getElementById(`${name}-error`).textContent = errors[name] || '';
+      });
+    }
+
+    // ---------- Show the confirmation ----------
+    function addLine(parent, tag, text) {
+      const line = document.createElement(tag);
+      line.textContent = text;
+      parent.append(line);
+    }
+
+    function showConfirmation(request) {
+      confirmation.replaceChildren();
+      addLine(confirmation, 'h2', 'Request received');
+      addLine(confirmation, 'p', `${request.equipment}: ${request.problem}`);
+      addLine(confirmation, 'p', `${request.urgency}, needed by ${formatDate(request.needBy)}`);
+      addLine(confirmation, 'p', `From ${request.name}, ${request.email}`);
+    }
+
+    // ---------- Run it when the form is submitted ----------
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const request = readForm();
+      const errors = findErrors(request);
+      showErrors(errors);
+
+      const firstBad = fieldNames.find((name) => name in errors);
+      if (firstBad) {
+        document.getElementById(firstBad).focus();
+        return;
+      }
+
+      showConfirmation(request);
+      form.reset();
+    });
+  </script>
+</body>
+</html>
