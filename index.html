@@ -173,6 +173,53 @@
     #confirmation p {
       margin: 0.25rem 0 0;
     }
+
+    /* ---------- Saved requests ---------- */
+    #saved {
+      margin-top: 2.5rem;
+    }
+
+    #saved h2:focus {
+      outline: none;
+    }
+
+    #request-list {
+      display: grid;
+      gap: 1rem;
+      margin: 1rem 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    #request-list li {
+      padding: 1.25rem 1.5rem;
+      border-radius: 0.75rem;
+      background: var(--card);
+      box-shadow: 0 0.125rem 0.75rem rgb(36 27 18 / 0.1);
+      overflow-wrap: anywhere;
+    }
+
+    #request-list p {
+      margin: 0.25rem 0 0;
+    }
+
+    #request-list button {
+      min-height: 2.75rem;
+      margin-top: 0.75rem;
+      border: 1px solid var(--error);
+      background: transparent;
+      color: var(--error);
+    }
+
+    #request-list button:hover {
+      background: var(--error);
+      color: #ffffff;
+    }
+
+    #empty {
+      margin: 1rem 0 0;
+      color: var(--muted);
+    }
   </style>
 </head>
 <body>
@@ -219,10 +266,16 @@
         <p class="error" id="needBy-error"></p>
       </div>
       <button type="submit">Submit request</button>
-      <p class="note">This is a class project. Requests aren't sent to anyone.</p>
+      <p class="note">This is a class project. Requests are saved in this browser and aren't sent to anyone.</p>
     </form>
 
     <section id="confirmation" role="status"></section>
+
+    <section id="saved" aria-labelledby="saved-title">
+      <h2 id="saved-title" tabindex="-1">Saved requests</h2>
+      <p id="empty">No requests yet.</p>
+      <ul id="request-list"></ul>
+    </section>
   </main>
 
   <footer>
@@ -233,7 +286,35 @@
     // ---------- Find the pieces of the page ----------
     const form = document.querySelector('#request-form');
     const confirmation = document.querySelector('#confirmation');
+    const requestList = document.querySelector('#request-list');
+    const emptyMessage = document.querySelector('#empty');
     const fieldNames = ['name', 'email', 'equipment', 'problem', 'urgency', 'needBy'];
+
+    // ---------- Save and load ----------
+    // localStorage only holds text, so the list is turned into text and back.
+    const storageKey = 'maintenanceRequests';
+
+    // Gives back the saved list, or an empty one if nothing usable is there.
+    function loadRequests() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(storageKey));
+        return Array.isArray(saved) ? saved : [];
+      } catch {
+        return [];
+      }
+    }
+
+    // Gives back true if the browser saved it, false if it refused.
+    function saveRequests() {
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(requests));
+        return true;
+      } catch {
+        return false;
+      }
+    }
+
+    let requests = loadRequests();
 
     // ---------- Dates ----------
     // Today as text, like "2026-12-25". Date boxes use the same format.
@@ -299,12 +380,48 @@
       parent.append(line);
     }
 
-    function showConfirmation(request) {
+    // Puts the details of one request inside a card.
+    function addDetails(card, request) {
+      addLine(card, 'p', request.problem);
+      addLine(card, 'p', `${request.urgency}, needed by ${formatDate(request.needBy)}`);
+      addLine(card, 'p', `From ${request.name}, ${request.email}`);
+    }
+
+    function showConfirmation(request, wasSaved) {
+      addLine(confirmation, 'h2', wasSaved ? 'Request saved' : 'Request not saved');
+      addLine(confirmation, 'p', request.equipment);
+      addDetails(confirmation, request);
+      if (!wasSaved) addLine(confirmation, 'p', 'This browser is blocking saved data, so this will be gone after a refresh.');
+      confirmation.scrollIntoView({ block: 'nearest' });
+    }
+
+    // ---------- Show the saved list ----------
+    // Clears the list, then draws one card for each request.
+    function renderRequests() {
+      requestList.replaceChildren();
+      emptyMessage.hidden = requests.length > 0;
+      requests.forEach((request) => {
+        const card = document.createElement('li');
+        addLine(card, 'h3', request.equipment);
+        addDetails(card, request);
+
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = 'Delete';
+        button.setAttribute('aria-label', `Delete ${request.equipment}`);
+        button.addEventListener('click', () => deleteRequest(request.id));
+        card.append(button);
+        requestList.append(card);
+      });
+    }
+
+    // Keeps every request except the one with this id, then saves and redraws.
+    function deleteRequest(id) {
+      requests = requests.filter((request) => request.id !== id);
+      saveRequests();
+      renderRequests();
       confirmation.replaceChildren();
-      addLine(confirmation, 'h2', 'Request received');
-      addLine(confirmation, 'p', `${request.equipment}: ${request.problem}`);
-      addLine(confirmation, 'p', `${request.urgency}, needed by ${formatDate(request.needBy)}`);
-      addLine(confirmation, 'p', `From ${request.name}, ${request.email}`);
+      document.querySelector('#saved-title').focus();
     }
 
     // ---------- Run it when the form is submitted ----------
@@ -321,7 +438,10 @@
         return;
       }
 
-      showConfirmation(request);
+      request.id = Date.now();
+      requests.push(request);
+      showConfirmation(request, saveRequests());
+      renderRequests();
       clearForm();
     });
 
@@ -330,6 +450,15 @@
       const name = event.target.id;
       if (event.target.hasAttribute('aria-invalid')) markField(name, findErrors(readForm())[name]);
     });
+
+    // If the list changes in another tab, show that here too.
+    window.addEventListener('storage', () => {
+      requests = loadRequests();
+      renderRequests();
+    });
+
+    // ---------- Show what was saved last time ----------
+    renderRequests();
   </script>
 </body>
 </html>
