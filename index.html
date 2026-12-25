@@ -270,17 +270,25 @@
       if (!request.urgency) errors.urgency = 'Choose how urgent it is.';
       if (!request.needBy) errors.needBy = 'Pick a date.';
       else if (request.needBy < getToday()) errors.needBy = 'Pick today or a later date.';
+      else if (parseInt(request.needBy) > new Date().getFullYear() + 5) errors.needBy = 'Check the year.';
       return errors;
     }
 
-    // Marks each field green or red and puts its message under it.
-    function showErrors(errors) {
+    // Marks one field green or red and puts its message under it.
+    function markField(name, message) {
+      const box = document.getElementById(name);
+      box.setAttribute('aria-invalid', Boolean(message));
+      box.parentElement.classList.toggle('bad', Boolean(message));
+      box.parentElement.classList.toggle('good', !message);
+      document.getElementById(`${name}-error`).textContent = message || '';
+    }
+
+    // Empties the form and takes off the green and red.
+    function clearForm() {
+      form.reset();
       fieldNames.forEach((name) => {
-        const box = document.getElementById(name);
-        box.setAttribute('aria-invalid', name in errors);
-        box.parentElement.classList.toggle('bad', name in errors);
-        box.parentElement.classList.toggle('good', !(name in errors));
-        document.getElementById(`${name}-error`).textContent = errors[name] || '';
+        document.getElementById(name).removeAttribute('aria-invalid');
+        document.getElementById(name).parentElement.classList.remove('good', 'bad');
       });
     }
 
@@ -302,9 +310,10 @@
     // ---------- Run it when the form is submitted ----------
     form.addEventListener('submit', (event) => {
       event.preventDefault();
+      confirmation.replaceChildren(); // so an old "received" never sits next to new errors
       const request = readForm();
       const errors = findErrors(request);
-      showErrors(errors);
+      fieldNames.forEach((name) => markField(name, errors[name]));
 
       const firstBad = fieldNames.find((name) => name in errors);
       if (firstBad) {
@@ -313,7 +322,13 @@
       }
 
       showConfirmation(request);
-      form.reset();
+      clearForm();
+    });
+
+    // Once a field is marked, check it again as it gets fixed.
+    form.addEventListener('input', (event) => {
+      const name = event.target.id;
+      if (event.target.hasAttribute('aria-invalid')) markField(name, findErrors(readForm())[name]);
     });
   </script>
 </body>
