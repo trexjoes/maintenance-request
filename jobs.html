@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Open Jobs</title>
+  <style>
+    /* ---------- Colors: the same as my Maintenance Checker ---------- */
+    :root {
+      --green: #4f7d1f;
+      --green-dark: #3c6116;
+      --band: #18280e;
+      --band-text: #f4eee0;
+      --paper: #faf6ec;
+      --card: #ffffff;
+      --ink: #241b12;
+      --muted: #6d6252;
+      --error: #9b2c1f;
+    }
+
+    /* ---------- Page ---------- */
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.5;
+    }
+
+    header,
+    footer {
+      padding: 2rem 1.25rem;
+      background: var(--band);
+      color: var(--band-text);
+      text-align: center;
+    }
+
+    h1,
+    h2,
+    h3,
+    header p,
+    footer p {
+      margin: 0;
+    }
+
+    main {
+      max-width: 44rem;
+      margin: 0 auto;
+      padding: 2rem 1.25rem;
+    }
+
+    /* ---------- Links between the pages ---------- */
+    nav {
+      display: flex;
+      justify-content: center;
+      gap: 0.5rem;
+      margin-top: 1rem;
+    }
+
+    nav a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 2.75rem;
+      padding: 0 1rem;
+      border-radius: 0.5rem;
+      color: var(--band-text);
+      font-weight: 600;
+      transition: background-color 0.2s ease;
+    }
+
+    nav a:hover {
+      background: rgb(244 238 224 / 0.15);
+    }
+
+    nav a[aria-current] {
+      background: var(--band-text);
+      color: var(--band);
+      text-decoration: none;
+    }
+
+    nav a:focus-visible {
+      outline: 3px solid var(--band-text);
+      outline-offset: 2px;
+    }
+
+    /* ---------- Form ---------- */
+    details {
+      margin-bottom: 2rem;
+      border-radius: 0.75rem;
+      background: var(--card);
+      box-shadow: 0 0.25rem 1.5rem rgb(36 27 18 / 0.12);
+    }
+
+    summary {
+      padding: 0.875rem 1.5rem;
+      border-radius: 0.75rem;
+      color: var(--green-dark);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    summary:focus-visible {
+      outline: 3px solid var(--green);
+      outline-offset: 2px;
+    }
+
+    form {
+      padding: 0.5rem 1.5rem 1.5rem;
+    }
+
+    .field {
+      margin-bottom: 1.25rem;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 0.375rem;
+      font-weight: 600;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      min-height: 3rem;
+      padding: 0.5rem 0.875rem;
+      border: 1px solid var(--ink);
+      border-radius: 0.5rem;
+      background: var(--paper);
+      color: var(--ink);
+      font: inherit;
+    }
+
+    textarea {
+      display: block;
+      resize: vertical;
+    }
+
+    select {
+      appearance: none;
+      padding-right: 2.5rem;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 7'%3E%3Cpath fill='%234f7d1f' d='M0 0h12L6 7z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 1rem center;
+      background-size: 0.75rem;
+    }
+
+    ::placeholder {
+      color: var(--muted);
+      opacity: 1;
+    }
+
+    button {
+      min-height: 3rem;
+      padding: 0.5rem 1.25rem;
+      border: 0;
+      border-radius: 0.5rem;
+      background: var(--green);
+      color: #ffffff;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    button:hover {
+      background: var(--green-dark);
+    }
+
+    form button {
+      width: 100%;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus,
+    button:focus-visible {
+      outline: 3px solid var(--green);
+      outline-offset: 2px;
+    }
+
+    /* ---------- Good and bad answers ---------- */
+    .field.good :is(input, select, textarea) {
+      border: 2px solid var(--green);
+    }
+
+    .field.bad :is(input, select, textarea) {
+      border: 2px solid var(--error);
+    }
+
+    .error {
+      margin: 0.375rem 0 0;
+      color: var(--error);
+      font-weight: 600;
+    }
+
+    .error:empty {
+      margin: 0;
+    }
+
+    .note {
+      margin: 0.75rem 0 0;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    /* ---------- Search and filter buttons ---------- */
+    #filters {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.5rem;
+      margin: 1rem 0;
+    }
+
+    #filters button {
+      padding: 0.5rem 0;
+      border: 1px solid var(--green);
+      background: transparent;
+      color: var(--green-dark);
+    }
+
+    #filters button:hover {
+      background: rgb(79 125 31 / 0.15);
+    }
+
+    #filters button[aria-pressed="true"] {
+      background: var(--green);
+      color: #ffffff;
+    }
+
+    #count {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    #count:focus {
+      outline: none;
+    }
+
+    /* ---------- Job cards ---------- */
+    #job-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(18rem, 100%), 1fr));
+      gap: 1rem;
+      margin: 1rem 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    #job-list li {
+      display: flex;
+      flex-direction: column;
+      padding: 1.25rem 1.5rem;
+      border-left: 0.5rem solid var(--green);
+      border-radius: 0.75rem;
+      background: var(--card);
+      box-shadow: 0 0.125rem 0.75rem rgb(36 27 18 / 0.1);
+      overflow-wrap: anywhere;
+    }
+
+    #job-list li.overdue {
+      border-left-color: var(--error);
+    }
+
+    #job-list li.done {
+      border-left-color: var(--muted);
+    }
+
+    #job-list p {
+      margin: 0.25rem 0 0;
+    }
+
+    #job-list .when {
+      font-weight: 600;
+    }
+
+    #job-list .overdue .when {
+      color: var(--error);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: auto; /* keeps the buttons lined up across a row */
+      padding-top: 0.75rem;
+    }
+
+    .actions button {
+      min-height: 2.75rem;
+    }
+
+    .actions .delete {
+      border: 1px solid var(--error);
+      background: transparent;
+      color: var(--error);
+    }
+
+    .actions .delete:hover {
+      background: var(--error);
+      color: #ffffff;
+    }
+
+    #empty {
+      margin: 1rem 0 0;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Open Jobs</h1>
+    <p>What needs to be done, soonest first.</p>
+    <nav aria-label="Pages">
+      <a href="index.html">Request form</a>
+      <a href="jobs.html" aria-current="page">Open jobs</a>
+    </nav>
+  </header>
+
+  <main>
+    <details id="add-box">
+      <summary>Add a job</summary>
+      <form id="job-form" novalidate>
+        <div class="field">
+          <label for="equipment">Equipment or area</label>
+          <input type="text" id="equipment" maxlength="80" aria-describedby="equipment-error">
+          <p class="error" id="equipment-error"></p>
+        </div>
+        <div class="field">
+          <label for="problem">What needs to be done?</label>
+          <input type="text" id="problem" maxlength="500" aria-describedby="problem-error">
+          <p class="error" id="problem-error"></p>
+        </div>
+        <div class="field">
+          <label for="urgency">How urgent is it?</label>
+          <select id="urgency" aria-describedby="urgency-error">
+            <option value="">Choose one</option>
+            <option>Urgent</option>
+            <option>Normal</option>
+            <option>Low</option>
+          </select>
+          <p class="error" id="urgency-error"></p>
+        </div>
+        <div class="field">
+          <label for="needBy">Needed by</label>
+          <input type="date" id="needBy" aria-describedby="needBy-error">
+          <p class="error" id="needBy-error"></p>
+        </div>
+        <button type="submit">Add job</button>
+      </form>
+    </details>
+
+    <section aria-label="Jobs">
+      <label for="search">Search jobs</label>
+      <input type="search" id="search" maxlength="80" placeholder="Compressor" autocomplete="off">
+
+      <div id="filters" role="group" aria-label="Which jobs to show">
+        <button type="button" data-filter="open">Open</button>
+        <button type="button" data-filter="overdue">Overdue</button>
+        <button type="button" data-filter="done">Done</button>
+        <button type="button" data-filter="all">All</button>
+      </div>
+
+      <p id="count" role="status" tabindex="-1"></p>
+      <p id="empty" hidden></p>
+      <ul id="job-list"></ul>
+      <p class="note">This is a class project. It starts with sample jobs, and everything stays in this browser.</p>
+    </section>
+  </main>
+
+  <footer>
+    <p>&copy; 2026 Joe Volz</p>
+  </footer>
+
+  <script>
+    // ---------- The data: sample jobs for a small shop ----------
+    const sampleJobs = [
+      { id: 1, equipment: 'Air compressor', problem: 'Leaking oil', urgency: 'Urgent', needBy: dayFromToday(-2), done: false },
+      { id: 2, equipment: 'HVAC filter', problem: 'Change the filter', urgency: 'Normal', needBy: dayFromToday(-15), done: false },
+      { id: 3, equipment: 'Forklift', problem: 'Battery will not hold a charge', urgency: 'Urgent', needBy: dayFromToday(0), done: false },
+      { id: 4, equipment: 'Table saw', problem: 'Blade guard is loose', urgency: 'Urgent', needBy: dayFromToday(1), done: false },
+      { id: 5, equipment: 'Garage door', problem: 'Sticks halfway up', urgency: 'Normal', needBy: dayFromToday(6), done: false },
+      { id: 6, equipment: 'Shop vacuum', problem: 'Cracked hose', urgency: 'Low', needBy: dayFromToday(20), done: false },
+      { id: 7, equipment: 'Fire extinguisher', problem: 'Yearly inspection', urgency: 'Normal', needBy: dayFromToday(-5), done: true },
+    ];
+
+    // ---------- Find the pieces of the page ----------
+    const form = document.querySelector('#job-form');
+    const searchBox = document.querySelector('#search');
+    const filterButtons = document.querySelectorAll('#filters button');
+    const countLine = document.querySelector('#count');
+    const emptyMessage = document.querySelector('#empty');
+    const jobList = document.querySelector('#job-list');
+    const fieldNames = ['equipment', 'problem', 'urgency', 'needBy'];
+
+    // ---------- Dates ----------
+    // Turns a date into text like "2026-12-25", the same format date boxes use.
+    function toText(date) {
+      const month = String(date.getMonth() + 1).padStart(2, '0');
+      const day = String(date.getDate()).padStart(2, '0');
+      return `${date.getFullYear()}-${month}-${day}`;
+    }
+
+    // Gives the date this many days from today. Minus numbers are in the past.
+    function dayFromToday(days) {
+      const now = new Date();
+      return toText(new Date(now.getFullYear(), now.getMonth(), now.getDate() + days));
+    }
+
+    // Turns "2027-01-08" into a real date.
+    function toDate(text) {
+      const [year, month, day] = text.split('-').map(Number);
+      return new Date(year, month - 1, day);
+    }
+
+    // Says how long is left, like "Due in 6 days" or "Overdue by 2 days".
+    function describeDue(needBy) {
+      const days = Math.round((toDate(needBy) - toDate(dayFromToday(0))) / 86400000);
+      if (days === 0) return 'Due today';
+      const amount = `${Math.abs(days)} ${Math.abs(days) === 1 ? 'day' : 'days'}`;
+      return days < 0 ? `Overdue by ${amount}` : `Due in ${amount}`;
+    }
+
+    // ---------- Save and load ----------
+    // Reads a saved list, or gives back nothing if there isn't a usable one.
+    function readList(key) {
+      try {
+        const saved = JSON.parse(localStorage.getItem(key));
+        return Array.isArray(saved) ? saved : null;
+      } catch {
+        return null;
+      }
+    }
+
+    function saveList(key, list) {
+      try {
+        localStorage.setItem(key, JSON.stringify(list));
+      } catch {
+        // The browser is blocking saved data. The page still works until it's closed.
+      }
+    }
+
+    // Uses the saved jobs, or the samples the first time. Then adds any new
+    // requests from the request form.
+    function loadJobs() {
+      const saved = readList('maintenanceJobs') ?? sampleJobs;
+      const requests = readList('maintenanceRequests') ?? [];
+      const newRequests = requests.filter((request) => !saved.some((job) => job.id === request.id));
+      return [...saved, ...newRequests.map((request) => ({ ...request, done: false }))];
+    }
+
+    let jobs = loadJobs();
+    let activeFilter = 'open';
+
+    // ---------- Pick which jobs to show ----------
+    // Makes a new, smaller list. The jobs list itself never changes here.
+    function findVisibleJobs() {
+      const words = searchBox.value.trim().toLowerCase().split(/\s+/);
+      const today = dayFromToday(0);
+      return jobs
+        .filter(({ equipment, problem, needBy, done }) => {
+          const text = `${equipment} ${problem}`.toLowerCase();
+          if (!words.every((word) => text.includes(word))) return false;
+          if (activeFilter === 'open') return !done;
+          if (activeFilter === 'overdue') return !done && needBy < today;
+          if (activeFilter === 'done') return done;
+          return true;
+        })
+        .sort((a, b) => a.needBy.localeCompare(b.needBy));
+    }
+
+    // ---------- Draw the list ----------
+    function addPiece(parent, tag, text, className = '') {
+      const piece = document.createElement(tag);
+      piece.textContent = text;
+      piece.className = className;
+      parent.append(piece);
+      return piece;
+    }
+
+    // Makes one card for one job.
+    function makeCard(job) {
+      const { id, equipment, problem, urgency, needBy, done } = job;
+      const card = document.createElement('li');
+      if (done) card.className = 'done';
+      else if (needBy < dayFromToday(0)) card.className = 'overdue';
+
+      const date = toDate(needBy).toLocaleDateString('en-US', { dateStyle: 'medium' });
+      addPiece(card, 'h3', equipment);
+      addPiece(card, 'p', problem);
+      addPiece(card, 'p', done ? 'Done' : `${describeDue(needBy)} (${date})`, 'when');
+      addPiece(card, 'p', `Urgency: ${urgency}`);
+
+      const actions = addPiece(card, 'div', '', 'actions');
+      const doneButton = addPiece(actions, 'button', done ? 'Reopen' : 'Mark done');
+      doneButton.type = 'button';
+      doneButton.setAttribute('aria-label', `${doneButton.textContent}: ${equipment}`);
+      doneButton.addEventListener('click', () => toggleDone(id));
+      if (done) {
+        const deleteButton = addPiece(actions, 'button', 'Delete', 'delete');
+        deleteButton.type = 'button';
+        deleteButton.setAttribute('aria-label', `Delete: ${equipment}`);
+        deleteButton.addEventListener('click', () => deleteJob(id));
+      }
+      return card;
+    }
+
+    // Clears the list, then draws a card for each job that should show.
+    function renderJobs() {
+      const visible = findVisibleJobs();
+      jobList.replaceChildren(...visible.map(makeCard));
+      countLine.textContent = `Showing ${visible.length} of ${jobs.length} ${jobs.length === 1 ? 'job' : 'jobs'}`;
+      filterButtons.forEach((button) => {
+        button.setAttribute('aria-pressed', button.dataset.filter === activeFilter);
+      });
+
+      const search = searchBox.value.trim();
+      const kind = activeFilter === 'all' ? '' : `${activeFilter} `;
+      emptyMessage.hidden = visible.length > 0;
+      emptyMessage.textContent = search ? `No ${kind}jobs match "${search}".` : `No ${kind}jobs.`;
+    }
+
+    // ---------- Change the data, then draw it again ----------
+    function updateJobs(newJobs) {
+      jobs = newJobs;
+      saveList('maintenanceJobs', jobs);
+      renderJobs();
+    }
+
+    // Copies the one job with done flipped, and leaves the rest alone.
+    function toggleDone(id) {
+      updateJobs(jobs.map((job) => (job.id === id ? { ...job, done: !job.done } : job)));
+      countLine.focus();
+    }
+
+    // Takes out the job, and its request if it came from the request form.
+    function deleteJob(id) {
+      const requests = readList('maintenanceRequests');
+      if (requests) saveList('maintenanceRequests', requests.filter((request) => request.id !== id));
+      updateJobs(jobs.filter((job) => job.id !== id));
+      countLine.focus();
+    }
+
+    // ---------- Add a job ----------
+    // Collects what was typed, with extra spaces trimmed off.
+    function readForm() {
+      const job = {};
+      fieldNames.forEach((name) => {
+        job[name] = document.getElementById(name).value.trim();
+      });
+      return job;
+    }
+
+    // Gives back a message for each field that has a problem.
+    function findErrors({ equipment, problem, urgency, needBy }) {
+      const errors = {};
+      if (!equipment) errors.equipment = 'Type what needs work.';
+      if (!problem) errors.problem = 'Say what needs to be done.';
+      if (!urgency) errors.urgency = 'Choose how urgent it is.';
+      if (!needBy) errors.needBy = 'Pick a date.';
+      else if (needBy < dayFromToday(0)) errors.needBy = 'Pick today or a later date.';
+      else if (parseInt(needBy) > new Date().getFullYear() + 5) errors.needBy = 'Check the year.';
+      return errors;
+    }
+
+    // Marks one field green or red and puts its message under it.
+    function markField(name, message) {
+      const box = document.getElementById(name);
+      box.setAttribute('aria-invalid', Boolean(message));
+      box.parentElement.classList.toggle('bad', Boolean(message));
+      box.parentElement.classList.toggle('good', !message);
+      document.getElementById(`${name}-error`).textContent = message || '';
+    }
+
+    // Empties the form and takes off the green and red.
+    function clearForm() {
+      form.reset();
+      fieldNames.forEach((name) => {
+        document.getElementById(name).removeAttribute('aria-invalid');
+        document.getElementById(name).parentElement.classList.remove('good', 'bad');
+      });
+    }
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const job = readForm();
+      const errors = findErrors(job);
+      fieldNames.forEach((name) => markField(name, errors[name]));
+
+      const firstBad = fieldNames.find((name) => name in errors);
+      if (firstBad) {
+        document.getElementById(firstBad).focus();
+        return;
+      }
+
+      clearForm();
+      document.querySelector('#add-box').open = false;
+      activeFilter = 'open'; // so the new job is never hidden by a filter or a search
+      searchBox.value = '';
+      updateJobs([...jobs, { ...job, id: Date.now(), done: false }]);
+      countLine.focus();
+    });
+
+    // Once a field is marked, check it again as it gets fixed.
+    form.addEventListener('input', (event) => {
+      const name = event.target.id;
+      if (event.target.hasAttribute('aria-invalid')) markField(name, findErrors(readForm())[name]);
+    });
+
+    // ---------- Search, filters and other tabs ----------
+    searchBox.addEventListener('input', renderJobs);
+
+    filterButtons.forEach((button) => {
+      button.addEventListener('click', () => {
+        activeFilter = button.dataset.filter;
+        renderJobs();
+      });
+    });
+
+    // If the jobs or requests change in another tab, show that here too.
+    window.addEventListener('storage', () => {
+      jobs = loadJobs();
+      renderJobs();
+    });
+
+    // ---------- Draw it when the page opens ----------
+    renderJobs();
+  </script>
+</body>
+</html>

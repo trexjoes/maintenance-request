@@ -53,6 +53,40 @@
       padding: 2rem 1.25rem;
     }
 
+    /* ---------- Links between the pages ---------- */
+    nav {
+      display: flex;
+      justify-content: center;
+      gap: 0.5rem;
+      margin-top: 1rem;
+    }
+
+    nav a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 2.75rem;
+      padding: 0 1rem;
+      border-radius: 0.5rem;
+      color: var(--band-text);
+      font-weight: 600;
+      transition: background-color 0.2s ease;
+    }
+
+    nav a:hover {
+      background: rgb(244 238 224 / 0.15);
+    }
+
+    nav a[aria-current] {
+      background: var(--band-text);
+      color: var(--band);
+      text-decoration: none;
+    }
+
+    nav a:focus-visible {
+      outline: 3px solid var(--band-text);
+      outline-offset: 2px;
+    }
+
     /* ---------- Form ---------- */
     form {
       padding: 1.5rem;
@@ -226,6 +260,10 @@
   <header>
     <h1>Maintenance Request</h1>
     <p>Report something that needs to be fixed.</p>
+    <nav aria-label="Pages">
+      <a href="index.html" aria-current="page">Request form</a>
+      <a href="jobs.html">Open jobs</a>
+    </nav>
   </header>
 
   <main>
